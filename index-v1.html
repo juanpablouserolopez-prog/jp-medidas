@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>JP Medidas | JP Cerrajeros</title>
+<style>
+:root {
+  --bg:#101010; --panel:#191919; --panel2:#222;
+  --gold:#c9a34a; --silver:#c5c5c5; --muted:#929292;
+  --line:#333; --white:#f5f5f5;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--white);
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:22px 18px 17px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.logo {font-size:23px;font-weight:800;letter-spacing:1px}
+.logo span {color:var(--gold)}
+.subtitle {font-size:10px;letter-spacing:2px;color:var(--silver);margin-top:5px}
+.version {font-size:10px;color:var(--muted)}
+main {max-width:850px;margin:auto;padding:20px 15px 50px}
+h1 {font-size:25px;margin:10px 0 5px}
+.intro {color:var(--muted);font-size:13px;margin:0 0 22px}
+.tabs {display:flex;gap:8px;margin-bottom:20px}
+.tab {
+  flex:1;padding:13px 8px;border:1px solid var(--line);
+  border-radius:9px;background:var(--panel);color:var(--silver);
+  font-weight:bold;cursor:pointer;
+}
+.tab.active {border-color:var(--gold);color:var(--gold)}
+.card {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:17px;margin-bottom:15px;
+}
+.card h2 {font-size:15px;color:var(--gold);margin:0 0 16px}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field {display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
+.field.full {grid-column:1/-1}
+label {font-size:12px;color:var(--silver)}
+input,select,textarea {
+  width:100%;background:#111;border:1px solid #414141;
+  border-radius:8px;padding:12px;color:white;font-size:14px;
+  outline:none;min-width:0;
+}
+input:focus,select:focus,textarea:focus {border-color:var(--gold)}
+textarea {min-height:85px;resize:vertical}
+button {
+  border:0;border-radius:9px;padding:14px 16px;
+  font-weight:bold;font-size:13px;cursor:pointer;
+}
+.primary {background:var(--gold);color:#171717;width:100%}
+.secondary {background:#292929;color:var(--silver);border:1px solid #444}
+.danger {background:#351c1c;color:#ffaaaa}
+.hidden {display:none!important}
+.job {
+  border:1px solid var(--line);background:#191919;
+  border-radius:10px;padding:15px;margin-bottom:10px;
+}
+.job strong {color:var(--gold);font-size:15px}
+.job p {font-size:12px;color:var(--silver);margin:7px 0}
+.job small {color:var(--muted)}
+.job-actions {display:flex;gap:8px;margin-top:12px}
+.job-actions button {flex:1}
+.empty {text-align:center;padding:35px 10px;color:var(--muted);font-size:13px}
+.footer {text-align:center;color:#777;font-size:10px;margin-top:30px;letter-spacing:1px}
+@media(max-width:520px) {
+  .grid {grid-template-columns:1fr}
+  .field.full {grid-column:auto}
+  header {padding:18px 15px}
+  main {padding:17px 12px 40px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">JP <span>MEDIDAS</span></div>
+    <div class="subtitle">JP CERRAJEROS · HIERRO · ALUMINIO · AUTOMATISMOS</div>
+  </div>
+  <div class="version">V1.0</div>
+</header>
+
+<main>
+  <h1>Control de mediciones</h1>
+  <p class="intro">Registra las visitas, toma medidas y guarda cada trabajo.</p>
+
+  <div class="tabs">
+    <button class="tab active" id="newTab" onclick="showTab('new')">＋ Nueva visita</button>
+    <button class="tab" id="savedTab" onclick="showTab('saved')">Trabajos guardados</button>
+  </div>
+
+  <section id="newSection">
+    <form id="jobForm">
+      <div class="card">
+        <h2>01 · DATOS DEL CLIENTE</h2>
+        <div class="grid">
+          <div class="field full">
+            <label>Nombre del cliente *</label>
+            <input id="client" required placeholder="Nombre y apellidos">
+          </div>
+          <div class="field">
+            <label>Teléfono</label>
+            <input id="phone" type="tel" placeholder="Teléfono de contacto">
+          </div>
+          <div class="field">
+            <label>Fecha de visita</label>
+            <input id="date" type="date">
+          </div>
+          <div class="field full">
+            <label>Dirección del trabajo</label>
+            <input id="address" placeholder="Calle, número, localidad">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>02 · TIPO DE TRABAJO</h2>
+        <div class="field">
+          <label>Selecciona el trabajo *</label>
+          <select id="category" required>
+            <option value="">Seleccionar categoría</option>
+            <option>Ventanas de aluminio</option>
+            <option>Puertas de aluminio</option>
+            <option>Puertas de hierro</option>
+            <option>Rejas</option>
+            <option>Barandillas</option>
+            <option>Puertas de garaje</option>
+            <option>Automatismos</option>
+            <option>Estructuras metálicas</option>
+            <option>Reparaciones</option>
+            <option>Otros trabajos</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Descripción del trabajo</label>
+          <input id="description" placeholder="Ej. Ventana salón, puerta entrada...">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>03 · MEDICIONES</h2>
+        <div class="grid">
+          <div class="field">
+            <label>Ancho (mm)</label>
+            <input id="width" type="number" min="0" step="1" placeholder="Ej. 1200">
+          </div>
+          <div class="field">
+            <label>Alto (mm)</label>
+            <input id="height" type="number" min="0" step="1" placeholder="Ej. 1400">
+          </div>
+          <div class="field">
+            <label>Fondo / profundidad (mm)</label>
+            <input id="depth" type="number" min="0" step="1" placeholder="Ej. 70">
+          </div>
+          <div class="field">
+            <label>Unidades</label>
+            <input id="units" type="number" min="1" step="1" value="1">
+          </div>
+          <div class="field">
+            <label>Material / serie</label>
+            <input id="material" placeholder="Ej. Aluminio, hierro...">
+          </div>
+          <div class="field">
+            <label>Color / acabado</label>
+            <input id="finish" placeholder="Ej. Negro, blanco...">
+          </div>
+          <div class="field full">
+            <label>Características adicionales</label>
+            <textarea id="details" placeholder="Apertura, vidrio, persiana, motor, perfiles, herrajes..."></textarea>
+          </div>
+          <div class="field full">
+            <label>Observaciones de montaje</label>
+            <textarea id="notes" placeholder="Dificultades, retirada, remates, accesos, detalles importantes..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <button class="primary" type="submit">GUARDAR MEDICIÓN</button>
+    </form>
+  </section>
+
+  <section id="savedSection" class="hidden">
+    <div class="card">
+      <h2>BUSCAR TRABAJOS</h2>
+      <input id="search" placeholder="Buscar por cliente, teléfono o trabajo..." oninput="renderJobs()">
+    </div>
+    <div id="jobsList"></div>
+  </section>
+
+  <div class="footer">JP CERRAJEROS · JP MEDIDAS · 2026</div>
+</main>
+
+<script>
+const STORAGE_KEY = "jp_medidas_v1";
+let jobs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+document.getElementById("date").value =
+  new Date().toISOString().slice(0,10);
+
+function showTab(tab) {
+  document.getElementById("newSection").classList.toggle("hidden",tab!=="new");
+  document.getElementById("savedSection").classList.toggle("hidden",tab!=="saved");
+  document.getElementById("newTab").classList.toggle("active",tab==="new");
+  document.getElementById("savedTab").classList.toggle("active",tab==="saved");
+  if(tab==="saved") renderJobs();
+}
+
+document.getElementById("jobForm").addEventListener("submit",function(e) {
+  e.preventDefault();
+
+  const job = {
+    id: Date.now(),
+    client: value("client"),
+    phone: value("phone"),
+    date: value("date"),
+    address: value("address"),
+    category: value("category"),
+    description: value("description"),
+    width: value("width"),
+    height: value("height"),
+    depth: value("depth"),
+    units: value("units"),
+    material: value("material"),
+    finish: value("finish"),
+    details: value("details"),
+    notes: value("notes")
+  };
+
+  jobs.unshift(job);
+
+  try {
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(jobs));
+  } catch(error) {
+    jobs.shift();
+    alert("No se ha podido guardar. Comprueba el espacio disponible.");
+    return;
+  }
+
+  alert("Medición guardada correctamente.");
+  this.reset();
+  document.getElementById("date").value =
+    new Date().toISOString().slice(0,10);
+  document.getElementById("units").value = 1;
+  showTab("saved");
+});
+
+function value(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function escapeHTML(text) {
+  return String(text ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function renderJobs() {
+  const query = document.getElementById("search").value.toLowerCase();
+  const list = document.getElementById("jobsList");
+  const filtered = jobs.filter(j =>
+    [j.client,j.phone,j.address,j.category,j.description]
+      .join(" ").toLowerCase().includes(query)
+  );
+
+  if(!filtered.length) {
+    list.innerHTML = '<div class="empty">Todavía no hay trabajos guardados.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(j => `
+    <div class="job">
+      <strong>${escapeHTML(j.client)}</strong>
+      <p>${escapeHTML(j.category)} · ${escapeHTML(j.description)}</p>
+      <p>${escapeHTML(j.address)} ${j.phone ? "· "+escapeHTML(j.phone) : ""}</p>
+      <small>${escapeHTML(j.date)} · ${escapeHTML(j.units)} unidad(es)</small>
+      <div class="job-actions">
+        <button class="secondary" onclick="viewJob(${j.id})">Ver medición</button>
+        <button class="danger" onclick="deleteJob(${j.id})">Eliminar</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function viewJob(id) {
+  const j = jobs.find(item => item.id === id);
+  if(!j) return;
+
+  alert(
+    "CLIENTE: "+j.client+
+    "\nTELÉFONO: "+j.phone+
+    "\nDIRECCIÓN: "+j.address+
+    "\nFECHA: "+j.date+
+    "\n\nTRABAJO: "+j.category+
+    "\nDESCRIPCIÓN: "+j.description+
+    "\n\nANCHO: "+(j.width || "-")+" mm"+
+    "\nALTO: "+(j.height || "-")+" mm"+
+    "\nFONDO: "+(j.depth || "-")+" mm"+
+    "\nUNIDADES: "+j.units+
+    "\nMATERIAL: "+j.material+
+    "\nACABADO: "+j.finish+
+    "\n\nCARACTERÍSTICAS:\n"+j.details+
+    "\n\nOBSERVACIONES:\n"+j.notes
+  );
+}
+
+function deleteJob(id) {
+  if(!confirm("¿Quieres eliminar esta medición?")) return;
+  jobs = jobs.filter(j => j.id !== id);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(jobs));
+  renderJobs();
+}
+</script>
+</body>
+</html>
