@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>JP Medidas V2 | JP Cerrajeros</title>
+<style>
+:root {
+  --bg:#101010;--panel:#191919;--panel2:#222;
+  --gold:#c9a34a;--silver:#c5c5c5;--muted:#929292;
+  --line:#363636;--white:#f5f5f5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{padding:20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:800;letter-spacing:1px}
+.logo span{color:var(--gold)}
+.subtitle{font-size:9px;letter-spacing:1.5px;color:var(--silver);margin-top:5px}
+.version{font-size:11px;color:var(--gold)}
+main{max-width:900px;margin:auto;padding:20px 14px 50px}
+h1{font-size:25px;margin:8px 0}
+.intro{font-size:13px;color:var(--muted);margin:0 0 22px}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--silver);padding:13px 6px;border-radius:9px;font-weight:bold}
+.tab.active{border-color:var(--gold);color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:14px;color:var(--gold);margin:0 0 15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;min-width:0}
+.full{grid-column:1/-1}
+label{font-size:12px;color:var(--silver)}
+input,select,textarea{width:100%;background:#111;border:1px solid #444;border-radius:8px;padding:12px;color:white;font-size:14px;min-width:0}
+textarea{min-height:75px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+button{border:0;border-radius:8px;padding:12px 14px;font-weight:bold;font-size:13px;cursor:pointer}
+.primary{background:var(--gold);color:#171717;width:100%}
+.secondary{background:#292929;color:var(--silver);border:1px solid #444}
+.danger{background:#3a2020;color:#ffb5b5}
+.work-card{background:#151515;border:1px solid #49402b;border-radius:10px;padding:14px;margin:12px 0}
+.work-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.work-head strong{color:var(--gold);font-size:14px}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{flex:1}
+.hidden{display:none!important}
+.job{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:10px}
+.job strong{color:var(--gold)}
+.job p{font-size:12px;color:var(--silver);margin:7px 0}
+.job small{color:var(--muted)}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:13px}
+.badge{color:var(--gold);font-size:11px}
+.footer{text-align:center;color:#777;font-size:10px;margin-top:30px;letter-spacing:1px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:17px 13px}main{padding:17px 11px 40px}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <div class="logo">JP <span>MEDIDAS</span></div>
+  <div class="subtitle">JP CERRAJEROS · HIERRO · ALUMINIO · AUTOMATISMOS</div>
+ </div>
+ <div class="version">V2.0</div>
+</header>
+
+<main>
+<h1>Control de visitas</h1>
+<p class="intro">Una visita, varios trabajos y una ficha técnica para cada elemento.</p>
+
+<div class="tabs">
+ <button class="tab active" id="newTab" onclick="showTab('new')">＋ Nueva visita</button>
+ <button class="tab" id="savedTab" onclick="showTab('saved')">Visitas guardadas</button>
+</div>
+
+<section id="newSection">
+ <form id="visitForm">
+  <div class="card">
+   <h2>01 · DATOS DEL CLIENTE</h2>
+   <div class="grid">
+    <div class="field full">
+     <label>Nombre del cliente *</label>
+     <input id="client" required placeholder="Nombre y apellidos">
+    </div>
+    <div class="field">
+     <label>Teléfono</label>
+     <input id="phone" type="tel" placeholder="Teléfono">
+    </div>
+    <div class="field">
+     <label>Fecha de visita *</label>
+     <input id="date" type="date" required>
+    </div>
+    <div class="field full">
+     <label>Dirección del trabajo</label>
+     <input id="address" placeholder="Calle, número y localidad">
+    </div>
+    <div class="field full">
+     <label>Observaciones generales de la visita</label>
+     <textarea id="visitNotes" placeholder="Accesos, horarios, indicaciones del cliente..."></textarea>
+    </div>
+   </div>
+  </div>
+
+  <div class="card">
+   <h2>02 · TRABAJOS DE ESTA VISITA</h2>
+   <p class="intro">Añade una ficha por cada ventana, puerta, reja o trabajo que tengas que medir.</p>
+   <div id="workList"></div>
+   <button type="button" class="secondary" style="width:100%" onclick="addWork()">＋ AÑADIR OTRO TRABAJO</button>
+  </div>
+
+  <button class="primary" type="submit">GUARDAR VISITA COMPLETA</button>
+ </form>
+</section>
+
+<section id="savedSection" class="hidden">
+ <div class="card">
+  <h2>BUSCAR VISITAS</h2>
+  <input id="search" placeholder="Nombre, teléfono, dirección o trabajo..." oninput="renderVisits()">
+ </div>
+ <div id="visitList"></div>
+</section>
+
+<div class="footer">JP CERRAJEROS · JP MEDIDAS V2</div>
+</main>
+
+<script>
+const KEY="jp_medidas_v2";
+let visits=JSON.parse(localStorage.getItem(KEY)||"[]");
+let workCounter=0;
+
+const schemas={
+ "Ventanas de aluminio":[
+  ["Apertura","select",["Corredera","Abatible","Oscilobatiente","Fija","Practicable","Otra"]],
+  ["Serie de aluminio","text"],
+  ["Ancho del hueco (mm)","number"],
+  ["Alto del hueco (mm)","number"],
+  ["Cajón de persiana","select",["Sin persiana","Con persiana","Monoblock","Compacto","Existente"]],
+  ["Tipo de vidrio","select",["4/ cámara / 4","Doble vidrio","Triple vidrio","Seguridad","Control solar","Otro"]],
+  ["Color","text"],
+  ["Tapajuntas / remates","text"]
+ ],
+ "Puertas de aluminio":[
+  ["Tipo de apertura","select",["Abatible","Corredera","Fija","Otra"]],
+  ["Serie de aluminio","text"],
+  ["Ancho del hueco (mm)","number"],
+  ["Alto del hueco (mm)","number"],
+  ["Sentido de apertura","select",["Derecha","Izquierda","Corredera","No aplica"]],
+  ["Vidrio / panel","text"],
+  ["Color","text"],
+  ["Cerradura y herrajes","text"]
+ ],
+ "Puertas de hierro":[
+  ["Tipo","select",["Peatonal","Dos hojas","Corredera","Abatible","Otra"]],
+  ["Ancho (mm)","number"],
+  ["Alto (mm)","number"],
+  ["Marco / perfil","text"],
+  ["Chapa / diseño","text"],
+  ["Sentido de apertura","text"],
+  ["Cerradura","text"],
+  ["Acabado / pintura","text"]
+ ],
+ "Rejas":[
+  ["Ancho (mm)","number"],
+  ["Alto (mm)","number"],
+  ["Tipo de reja","select",["Fija","Abatible","Corredera","Extensible","Otra"]],
+  ["Tipo de barrotes","text"],
+  ["Marco / perfil","text"],
+  ["Separación entre barrotes (mm)","number"],
+  ["Anclajes y fijación","text"],
+  ["Acabado / pintura","text"]
+ ],
+ "Barandillas":[
+  ["Longitud (mm)","number"],
+  ["Altura (mm)","number"],
+  ["Tipo","select",["Recta","Escalera","Balcón","Terraza","Otra"]],
+  ["Material / perfil","text"],
+  ["Diseño de barrotes","text"],
+  ["Tipo de anclaje","text"],
+  ["Acabado","text"]
+ ],
+ "Puertas de garaje":[
+  ["Tipo","select",["Seccional","Basculante","Corredera","Abatible","Enrollable","Otra"]],
+  ["Ancho (mm)","number"],
+  ["Alto (mm)","number"],
+  ["Altura de dintel (mm)","number"],
+  ["Espacio lateral (mm)","number"],
+  ["Fondo disponible (mm)","number"],
+  ["Accionamiento","select",["Manual","Motorizada","A instalar"]],
+  ["Observaciones de guías","text"]
+ ],
+ "Automatismos":[
+  ["Tipo de automatismo","select",["Corredera","Abatible","Seccional","Basculante","Persiana","Otro"]],
+  ["Marca / modelo existente","text"],
+  ["Peso aproximado de hoja (kg)","number"],
+  ["Longitud de hoja (mm)","number"],
+  ["Alimentación eléctrica","select",["230 V","24 V","No disponible","Desconocida"]],
+  ["Fotocélulas","select",["Sí","No","Instalar"]],
+  ["Mandos necesarios","number"],
+  ["Observaciones de instalación","text"]
+ ],
+ "Estructuras metálicas":[
+  ["Tipo de estructura","text"],
+  ["Ancho (mm)","number"],
+  ["Alto (mm)","number"],
+  ["Longitud (mm)","number"],
+  ["Perfil / material","text"],
+  ["Espesor (mm)","number"],
+  ["Uniones / fijación","text"],
+  ["Acabado","text"]
+ ],
+ "Reparaciones":[
+  ["Elemento a reparar","text"],
+  ["Marca / modelo","text"],
+  ["Medidas aproximadas","text"],
+  ["Avería o problema","text"],
+  ["Materiales necesarios","text"],
+  ["Repuestos","text"]
+ ],
+ "Otros trabajos":[
+  ["Descripción","text"],
+  ["Ancho (mm)","number"],
+  ["Alto (mm)","number"],
+  ["Fondo (mm)","number"],
+  ["Material","text"],
+  ["Acabado","text"]
+ ]
+};
+
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
+document.getElementById("date").value=today();
+
+function showTab(tab){
+ document.getElementById("newSection").classList.toggle("hidden",tab!=="new");
+ document.getElementById("savedSection").classList.toggle("hidden",tab!=="saved");
+ document.getElementById("newTab").classList.toggle("active",tab==="new");
+ document.getElementById("savedTab").classList.toggle("active",tab==="saved");
+ if(tab==="saved")renderVisits();
+}
+
+function addWork(data){
+ const id=++workCounter;
+ const box=document.createElement("div");
+ box.className="work-card";
+ box.id="work-"+id;
+ box.dataset.workId=id;
+ box.innerHTML=`
+  <div class="work-head">
+   <strong>TRABAJO ${document.querySelectorAll(".work-card").length+1}</strong>
+   <button type="button" class="danger" onclick="removeWork(${id})">Quitar</button>
+  </div>
+  <div class="field">
+   <label>Tipo de trabajo *</label>
+   <select class="category" required onchange="renderFields(${id})">
+    <option value="">Seleccionar tipo</option>
+    ${Object.keys(schemas).map(x=>`<option>${x}</option>`).join("")}
+   </select>
+  </div>
+  <div class="field">
+   <label>Nombre o ubicación del elemento</label>
+   <input class="workName" placeholder="Ej. Ventana salón, puerta patio...">
+  </div>
+  <div class="dynamic-fields" id="fields-${id}"></div>
+  <div class="field">
+   <label>Unidades</label>
+   <input class="units" type="number" min="1" value="1">
+  </div>
+  <div class="field">
+   <label>Observaciones del trabajo</label>
+   <textarea class="notes" placeholder="Detalles, montaje, remates, dificultades..."></textarea>
+  </div>`;
+ document.getElementById("workList").appendChild(box);
+ if(data){
+  box.querySelector(".category").value=data.category||"";
+  box.querySelector(".workName").value=data.name||"";
+  box.querySelector(".units").value=data.units||1;
+  box.querySelector(".notes").value=data.notes||"";
+  renderFields(id,data.fields||{});
+ }
+}
+
+function renderFields(id,values={}){
+ const box=document.getElementById("work-"+id);
+ const category=box.querySelector(".category").value;
+ const target=document.getElementById("fields-"+id);
+ target.innerHTML="";
+ if(!category)return;
+ const grid=document.createElement("div");
+ grid.className="grid";
+ schemas[category].forEach((spec,index)=>{
+  const [label,type,options]=spec;
+  const field=document.createElement("div");
+  field.className="field";
+  const lab=document.createElement("label");
+  lab.textContent=label;
+  const input=type==="select"?document.createElement("select"):document.createElement("input");
+  if(type==="select"){
+   input.innerHTML='<option value="">Seleccionar</option>'+options.map(o=>`<option>${o}</option>`).join("");
+  }else{
+   input.type=type;
+   if(type==="number"){input.min="0";input.step="1";}
+  }
+  input.className="tech";
+  input.dataset.label=label;
+  input.value=values[label]||"";
+  field.append(lab,input);
+  grid.appendChild(field);
+ });
+ target.appendChild(grid);
+}
+
+function removeWork(id){
+ const box=document.getElementById("work-"+id);
+ if(box)box.remove();
+ renumber();
+}
+function renumber(){
+ document.querySelectorAll(".work-card").forEach((box,i)=>{
+  box.querySelector(".work-head strong").textContent="TRABAJO "+(i+1);
+ });
+}
+
+function collectWorks(){
+ return [...document.querySelectorAll(".work-card")].map(box=>{
+  const fields={};
+  box.querySelectorAll(".tech").forEach(input=>{
+   fields[input.dataset.label]=input.value.trim();
+  });
+  return {
+   category:box.querySelector(".category").value,
+   name:box.querySelector(".workName").value.trim(),
+   units:box.querySelector(".units").value,
+   notes:box.querySelector(".notes").value.trim(),
+   fields
+  };
+ });
+}
+
+document.getElementById("visitForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const works=collectWorks();
+ if(!works.length){alert("Añade al menos un trabajo.");return;}
+ if(works.some(w=>!w.category)){alert("Selecciona el tipo de todos los trabajos.");return;}
+ const visit={
+  id:Date.now(),
+  client:document.getElementById("client").value.trim(),
+  phone:document.getElementById("phone").value.trim(),
+  date:document.getElementById("date").value,
+  address:document.getElementById("address").value.trim(),
+  notes:document.getElementById("visitNotes").value.trim(),
+  works
+ };
+ visits.unshift(visit);
+ try{
+  localStorage.setItem(KEY,JSON.stringify(visits));
+ }catch(err){
+  visits.shift();
+  alert("No se ha podido guardar. Puede que el almacenamiento esté lleno.");
+  return;
+ }
+ alert("Visita guardada con "+works.length+" trabajo(s).");
+ e.target.reset();
+ document.getElementById("date").value=today();
+ document.getElementById("workList").innerHTML="";
+ workCounter=0;
+ addWork();
+ showTab("saved");
+});
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function renderVisits(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const target=document.getElementById("visitList");
+ const found=visits.filter(v=>
+  [v.client,v.phone,v.address,...v.works.map(w=>w.category+" "+w.name)]
+   .join(" ").toLowerCase().includes(query)
+ );
+ if(!found.length){
+  target.innerHTML='<div class="empty">No hay visitas guardadas.</div>';
+  return;
+ }
+ target.innerHTML=found.map(v=>`
+  <div class="job">
+   <strong>${esc(v.client)}</strong>
+   <p>${esc(v.address)} ${v.phone?"· "+esc(v.phone):""}</p>
+   <small>${esc(v.date)} · ${v.works.length} trabajo(s)</small>
+   <div class="actions">
+    <button class="secondary" onclick="viewVisit(${v.id})">Ver visita</button>
+    <button class="danger" onclick="deleteVisit(${v.id})">Eliminar</button>
+   </div>
+  </div>`).join("");
+}
+
+function viewVisit(id){
+ const v=visits.find(x=>x.id===id);
+ if(!v)return;
+ let output="CLIENTE: "+v.client+"\nTELÉFONO: "+v.phone+
+  "\nDIRECCIÓN: "+v.address+"\nFECHA: "+v.date+
+  "\nOBSERVACIONES: "+v.notes+"\n\n";
+ v.works.forEach((w,i)=>{
+  output+="TRABAJO "+(i+1)+": "+w.category+
+   "\nElemento: "+w.name+"\nUnidades: "+w.units+"\n";
+  Object.entries(w.fields).forEach(([k,val])=>{
+   if(val)output+=k+": "+val+"\n";
+  });
+  output+="Observaciones: "+w.notes+"\n\n";
+ });
+ alert(output);
+}
+
+function deleteVisit(id){
+ if(!confirm("¿Eliminar toda esta visita y sus trabajos?"))return;
+ visits=visits.filter(v=>v.id!==id);
+ localStorage.setItem(KEY,JSON.stringify(visits));
+ renderVisits();
+}
+
+addWork();
+</script>
+</body>
+</html>
