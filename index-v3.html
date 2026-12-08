@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101010">
-<title>JP Medidas V2 | JP Cerrajeros</title>
+<title>JP Medidas V3 | JP Cerrajeros</title>
 <style>
 :root {
   --bg:#101010;--panel:#191919;--panel2:#222;
@@ -41,7 +40,7 @@ button{border:0;border-radius:8px;padding:12px 14px;font-weight:bold;font-size:1
 .work-card{background:#151515;border:1px solid #49402b;border-radius:10px;padding:14px;margin:12px 0}
 .work-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .work-head strong{color:var(--gold);font-size:14px}
-.actions{display:flex;gap:8px;margin-top:12px}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .actions button{flex:1}
 .hidden{display:none!important}
 .job{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:10px}
@@ -51,21 +50,41 @@ button{border:0;border-radius:8px;padding:12px 14px;font-weight:bold;font-size:1
 .empty{text-align:center;padding:30px;color:var(--muted);font-size:13px}
 .badge{color:var(--gold);font-size:11px}
 .footer{text-align:center;color:#777;font-size:10px;margin-top:30px;letter-spacing:1px}
-@media(max-width:520px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:17px 13px}main{padding:17px 11px 40px}}
+
+/* Fotografías */
+.photo-area{border:1px dashed #66552f;border-radius:9px;padding:12px;margin-top:12px}
+.photo-area label{display:block;margin-bottom:9px}
+.photo-input{display:block;margin:8px 0}
+.photo-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin-top:10px}
+.photo-thumb{width:100%;height:82px;object-fit:cover;border-radius:7px;border:1px solid #555}
+.photo-count{font-size:11px;color:var(--muted);margin-top:7px}
+.photo-modal{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:20;overflow:auto;padding:20px}
+.photo-modal-inner{max-width:900px;margin:0 auto}
+.photo-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.photo-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.photo-gallery img{width:100%;border-radius:9px;border:1px solid #555}
+
+@media(max-width:520px){
+ .grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ header{padding:17px 13px}
+ main{padding:17px 11px 40px}
+}
 </style>
 </head>
 <body>
+
 <header>
  <div>
   <div class="logo">JP <span>MEDIDAS</span></div>
   <div class="subtitle">JP CERRAJEROS · HIERRO · ALUMINIO · AUTOMATISMOS</div>
  </div>
- <div class="version">V2.0</div>
+ <div class="version">V3.0</div>
 </header>
 
 <main>
 <h1>Control de visitas</h1>
-<p class="intro">Una visita, varios trabajos y una ficha técnica para cada elemento.</p>
+<p class="intro">Una visita, varios trabajos, fichas técnicas y fotografías para cada elemento.</p>
 
 <div class="tabs">
  <button class="tab active" id="newTab" onclick="showTab('new')">＋ Nueva visita</button>
@@ -74,6 +93,7 @@ button{border:0;border-radius:8px;padding:12px 14px;font-weight:bold;font-size:1
 
 <section id="newSection">
  <form id="visitForm">
+
   <div class="card">
    <h2>01 · DATOS DEL CLIENTE</h2>
    <div class="grid">
@@ -119,8 +139,18 @@ button{border:0;border-radius:8px;padding:12px 14px;font-weight:bold;font-size:1
  <div id="visitList"></div>
 </section>
 
-<div class="footer">JP CERRAJEROS · JP MEDIDAS V2</div>
+<div class="footer">JP CERRAJEROS · JP MEDIDAS V3</div>
 </main>
+
+<div id="photoModal" class="photo-modal hidden">
+ <div class="photo-modal-inner">
+  <div class="photo-modal-head">
+   <h2 id="photoModalTitle">Fotografías</h2>
+   <button type="button" class="secondary" onclick="closePhotos()">Cerrar</button>
+  </div>
+  <div id="photoGallery" class="photo-gallery"></div>
+ </div>
+</div>
 
 <script>
 const KEY="jp_medidas_v2";
@@ -244,6 +274,7 @@ function addWork(data){
  box.className="work-card";
  box.id="work-"+id;
  box.dataset.workId=id;
+
  box.innerHTML=`
   <div class="work-head">
    <strong>TRABAJO ${document.querySelectorAll(".work-card").length+1}</strong>
@@ -268,8 +299,31 @@ function addWork(data){
   <div class="field">
    <label>Observaciones del trabajo</label>
    <textarea class="notes" placeholder="Detalles, montaje, remates, dificultades..."></textarea>
+  </div>
+  <div class="photo-area">
+   <label>Fotografías de este trabajo</label>
+   <input class="photo-input" type="file" accept="image/*" capture="environment" multiple>
+   <div class="photo-preview"></div>
+   <div class="photo-count">Puedes hacer fotos con la cámara o elegirlas de la galería. Se guardarán al guardar la visita.</div>
   </div>`;
+
  document.getElementById("workList").appendChild(box);
+
+ const photoInput=box.querySelector(".photo-input");
+ photoInput.addEventListener("change",()=>{
+  const preview=box.querySelector(".photo-preview");
+  preview.innerHTML="";
+  [...photoInput.files].forEach(file=>{
+   if(!file.type.startsWith("image/"))return;
+   const img=document.createElement("img");
+   img.className="photo-thumb";
+   img.alt="Vista previa de fotografía";
+   img.src=URL.createObjectURL(file);
+   preview.appendChild(img);
+  });
+  box.querySelector(".photo-count").textContent=photoInput.files.length+" fotografía(s) seleccionada(s).";
+ });
+
  if(data){
   box.querySelector(".category").value=data.category||"";
   box.querySelector(".workName").value=data.name||"";
@@ -285,8 +339,10 @@ function renderFields(id,values={}){
  const target=document.getElementById("fields-"+id);
  target.innerHTML="";
  if(!category)return;
+
  const grid=document.createElement("div");
  grid.className="grid";
+
  schemas[category].forEach((spec,index)=>{
   const [label,type,options]=spec;
   const field=document.createElement("div");
@@ -294,12 +350,14 @@ function renderFields(id,values={}){
   const lab=document.createElement("label");
   lab.textContent=label;
   const input=type==="select"?document.createElement("select"):document.createElement("input");
+
   if(type==="select"){
    input.innerHTML='<option value="">Seleccionar</option>'+options.map(o=>`<option>${o}</option>`).join("");
   }else{
    input.type=type;
    if(type==="number"){input.min="0";input.step="1";}
   }
+
   input.className="tech";
   input.dataset.label=label;
   input.value=values[label]||"";
@@ -314,6 +372,7 @@ function removeWork(id){
  if(box)box.remove();
  renumber();
 }
+
 function renumber(){
  document.querySelectorAll(".work-card").forEach((box,i)=>{
   box.querySelector(".work-head strong").textContent="TRABAJO "+(i+1);
@@ -326,39 +385,185 @@ function collectWorks(){
   box.querySelectorAll(".tech").forEach(input=>{
    fields[input.dataset.label]=input.value.trim();
   });
+
   return {
    category:box.querySelector(".category").value,
    name:box.querySelector(".workName").value.trim(),
    units:box.querySelector(".units").value,
    notes:box.querySelector(".notes").value.trim(),
-   fields
+   fields,
+   photoFiles:[...box.querySelector(".photo-input").files]
   };
  });
 }
 
-document.getElementById("visitForm").addEventListener("submit",e=>{
+// Las fotografías se guardan en IndexedDB, separadas de los datos de texto.
+const PHOTO_DB="jp_medidas_fotos_v1";
+
+function openPhotoDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(PHOTO_DB,1);
+
+  request.onupgradeneeded=()=>{
+   if(!request.result.objectStoreNames.contains("photos")){
+    request.result.createObjectStore("photos",{keyPath:"id"});
+   }
+  };
+
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+
+async function saveWorkPhotos(visitId,workIndex,files){
+ if(!files || !files.length)return;
+
+ const db=await openPhotoDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("photos","readwrite");
+  const store=tx.objectStore("photos");
+
+  [...files].forEach((file,index)=>{
+   store.put({
+    id:visitId+"_"+workIndex+"_"+index,
+    visitId,
+    workIndex,
+    name:file.name,
+    type:file.type,
+    blob:file
+   });
+  });
+
+  tx.oncomplete=()=>{db.close();resolve();};
+  tx.onerror=()=>{db.close();reject(tx.error);};
+ });
+}
+
+async function getVisitPhotos(visitId){
+ const db=await openPhotoDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("photos","readonly");
+  const request=tx.objectStore("photos").getAll();
+
+  request.onsuccess=()=>{
+   const result=request.result.filter(p=>p.visitId===visitId);
+   db.close();
+   resolve(result);
+  };
+
+  request.onerror=()=>{db.close();reject(request.error);};
+ });
+}
+
+async function deleteVisitPhotos(visitId){
+ const db=await openPhotoDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("photos","readwrite");
+  const store=tx.objectStore("photos");
+  const request=store.getAll();
+
+  request.onsuccess=()=>{
+   request.result
+    .filter(p=>p.visitId===visitId)
+    .forEach(p=>store.delete(p.id));
+  };
+
+  tx.oncomplete=()=>{db.close();resolve();};
+  tx.onerror=()=>{db.close();reject(tx.error);};
+ });
+}
+
+async function showVisitPhotos(id){
+ try{
+  const photos=await getVisitPhotos(id);
+  const gallery=document.getElementById("photoGallery");
+  gallery.innerHTML="";
+
+  if(!photos.length){
+   gallery.innerHTML='<p class="intro">Esta visita no tiene fotografías guardadas.</p>';
+  }
+
+  photos.forEach(photo=>{
+   const wrap=document.createElement("div");
+   const img=document.createElement("img");
+   img.alt=photo.name||"Fotografía del trabajo";
+   img.src=URL.createObjectURL(photo.blob);
+
+   const caption=document.createElement("p");
+   caption.className="photo-count";
+   caption.textContent="Trabajo "+(photo.workIndex+1)+" · "+(photo.name||"Fotografía");
+
+   wrap.append(img,caption);
+   gallery.appendChild(wrap);
+  });
+
+  document.getElementById("photoModalTitle").textContent="Fotografías de la visita";
+  document.getElementById("photoModal").classList.remove("hidden");
+
+ }catch(err){
+  alert("No se han podido abrir las fotografías.");
+ }
+}
+
+function closePhotos(){
+ document.getElementById("photoModal").classList.add("hidden");
+ document.getElementById("photoGallery").innerHTML="";
+}
+
+document.getElementById("visitForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  const works=collectWorks();
- if(!works.length){alert("Añade al menos un trabajo.");return;}
- if(works.some(w=>!w.category)){alert("Selecciona el tipo de todos los trabajos.");return;}
+
+ if(!works.length){
+  alert("Añade al menos un trabajo.");
+  return;
+ }
+
+ if(works.some(w=>!w.category)){
+  alert("Selecciona el tipo de todos los trabajos.");
+  return;
+ }
+
+ const visitId=Date.now();
+
  const visit={
-  id:Date.now(),
+  id:visitId,
   client:document.getElementById("client").value.trim(),
   phone:document.getElementById("phone").value.trim(),
   date:document.getElementById("date").value,
   address:document.getElementById("address").value.trim(),
   notes:document.getElementById("visitNotes").value.trim(),
-  works
+  works:works.map(w=>({
+   category:w.category,
+   name:w.name,
+   units:w.units,
+   notes:w.notes,
+   fields:w.fields,
+   photoCount:w.photoFiles.length
+  }))
  };
- visits.unshift(visit);
+
  try{
+  for(let i=0;i<works.length;i++){
+   await saveWorkPhotos(visitId,i,works[i].photoFiles);
+  }
+
+  visits.unshift(visit);
   localStorage.setItem(KEY,JSON.stringify(visits));
+
  }catch(err){
-  visits.shift();
-  alert("No se ha podido guardar. Puede que el almacenamiento esté lleno.");
+  visits=visits.filter(v=>v.id!==visitId);
+  await deleteVisitPhotos(visitId).catch(()=>{});
+  alert("No se ha podido guardar la visita o sus fotografías. Comprueba el espacio disponible e inténtalo de nuevo.");
   return;
  }
- alert("Visita guardada con "+works.length+" trabajo(s).");
+
+ alert("Visita guardada con "+works.length+" trabajo(s) y sus fotografías.");
+
  e.target.reset();
  document.getElementById("date").value=today();
  document.getElementById("workList").innerHTML="";
@@ -376,21 +581,25 @@ function esc(value){
 function renderVisits(){
  const query=document.getElementById("search").value.toLowerCase();
  const target=document.getElementById("visitList");
+
  const found=visits.filter(v=>
   [v.client,v.phone,v.address,...v.works.map(w=>w.category+" "+w.name)]
    .join(" ").toLowerCase().includes(query)
  );
+
  if(!found.length){
   target.innerHTML='<div class="empty">No hay visitas guardadas.</div>';
   return;
  }
+
  target.innerHTML=found.map(v=>`
   <div class="job">
    <strong>${esc(v.client)}</strong>
    <p>${esc(v.address)} ${v.phone?"· "+esc(v.phone):""}</p>
-   <small>${esc(v.date)} · ${v.works.length} trabajo(s)</small>
+   <small>${esc(v.date)} · ${v.works.length} trabajo(s) · ${v.works.reduce((n,w)=>n+(w.photoCount||0),0)} foto(s)</small>
    <div class="actions">
     <button class="secondary" onclick="viewVisit(${v.id})">Ver visita</button>
+    <button class="secondary" onclick="showVisitPhotos(${v.id})">Ver fotos</button>
     <button class="danger" onclick="deleteVisit(${v.id})">Eliminar</button>
    </div>
   </div>`).join("");
@@ -399,24 +608,33 @@ function renderVisits(){
 function viewVisit(id){
  const v=visits.find(x=>x.id===id);
  if(!v)return;
+
  let output="CLIENTE: "+v.client+"\nTELÉFONO: "+v.phone+
   "\nDIRECCIÓN: "+v.address+"\nFECHA: "+v.date+
   "\nOBSERVACIONES: "+v.notes+"\n\n";
+
  v.works.forEach((w,i)=>{
   output+="TRABAJO "+(i+1)+": "+w.category+
    "\nElemento: "+w.name+"\nUnidades: "+w.units+"\n";
+
   Object.entries(w.fields).forEach(([k,val])=>{
    if(val)output+=k+": "+val+"\n";
   });
-  output+="Observaciones: "+w.notes+"\n\n";
+
+  output+="Observaciones: "+w.notes+
+   "\nFotografías: "+(w.photoCount||0)+"\n\n";
  });
+
  alert(output);
 }
 
-function deleteVisit(id){
- if(!confirm("¿Eliminar toda esta visita y sus trabajos?"))return;
+async function deleteVisit(id){
+ if(!confirm("¿Eliminar toda esta visita, sus trabajos y sus fotografías?"))return;
+
  visits=visits.filter(v=>v.id!==id);
  localStorage.setItem(KEY,JSON.stringify(visits));
+
+ await deleteVisitPhotos(id).catch(()=>{});
  renderVisits();
 }
 
